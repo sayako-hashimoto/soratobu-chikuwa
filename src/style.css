@@ -3,8 +3,7 @@
 
 :root {
   font-family: 'Noto Sans JP', sans-serif;
-  color: #39372f;
-  background: #f7f4ed;
+  color: #fff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -17,7 +16,10 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f7f4ed;
+  background:
+    linear-gradient(rgba(3, 12, 24, 0.2), rgba(3, 12, 24, 0.35)),
+    url('/soratobu-chikuwa/back.webp') center center / cover fixed;
+  color: #fff;
 }
 
 button {
@@ -28,13 +30,114 @@ button {
 .app {
   width: min(100% - 36px, 560px);
   margin: 0 auto;
-  padding: 70px 0 40px;
+  padding: 24px 0 24px;
   text-align: center;
+}
+
+/* ナビゲーションバー */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background: rgba(5, 18, 32, 0.92);
+  border-bottom: 1px solid rgba(85, 207, 255, 0.3);
+  backdrop-filter: blur(12px);
+}
+
+.navbar-inner {
+  width: min(100% - 36px, 1100px);
+  min-height: 64px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ロゴ */
+.navbar-brand {
+  color: #eaf8ff;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-shadow: 0 0 12px #45cfff66;
+}
+
+.navbar-brand:hover {
+  color: #70dcff;
+}
+
+/* ドロワー */
+.nav-drawer {
+  position: relative;
+}
+
+.nav-drawer summary {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+
+  cursor: pointer;
+  list-style: none;
+  border: 1px solid #55cfff66;
+  border-radius: 8px;
+}
+
+.nav-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-drawer summary span {
+  width: 19px;
+  height: 2px;
+  background: #dff7ff;
+  border-radius: 2px;
+}
+
+.nav-drawer-panel {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: 230px;
+
+  padding: 18px;
+  background: rgba(7, 24, 42, 0.97);
+  border: 1px solid #55cfff66;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px #0008;
+}
+
+.nav-menu-title {
+  color: #55cfff;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  margin: 0 0 12px;
+}
+
+.nav-drawer-panel a {
+  display: block;
+  padding: 12px 4px;
+  color: #eaf8ff;
+  text-decoration: none;
+  border-bottom: 1px solid #ffffff20;
+  font-size: 14px;
+}
+
+.nav-drawer-panel a:hover {
+  color: #55cfff;
 }
 
 .header {
   margin-bottom: 42px;
 }
+
+
 
 h1 {
   font-size: 10px;
@@ -48,33 +151,30 @@ h1 {
   color: #5b6049;
   }
 
-.description {
-  color: #777467;
-  font-size: 14px;
-  line-height: 2;
-  margin-top: 18px;
-}
-
 /* お話のカード */
-.scene-card {
-  background: #fffefa;
-  border: 1px solid #e9e3d6;
-  border-radius: 22px;
-  padding: 30px 26px;
-  min-height: 180px;
-  text-align: left;
-  box-shadow: 0 8px 24px #51452f0a;
-  animation: appear 0.35s ease-out;
-}
-
 .scene-card[hidden] {
   display: none;
 }
 
+.scene-card {
+  background: rgba(5, 20, 38, 0.92);
+  border: 1px solid #55cfff;
+  border-radius: 16px;
+  padding: 24px 22px;
+  margin: 24px auto;
+  max-width: 520px;
+  color: #ffffff;
+  box-shadow:
+    0 0 20px rgba(69, 207, 255, 0.2),
+    inset 0 0 20px rgba(69, 207, 255, 0.05);
+}
+
 .scene-card p {
-  font-size: 15px;
-  line-height: 2;
-  margin: 0;
+  color: #f1f8ff;
+  font-size: 17px;
+  line-height: 1.9;
+  white-space: pre-line;
+  text-shadow: 0 1px 3px #000;
   text-align: left;
 }
 
@@ -85,23 +185,43 @@ h1 {
   justify-content: center;
 }
 
+.description {
+  color: #b9d4e8;
+}
+
+.lets-go {
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 700;
+  text-shadow: 0 0 12px #45cfff;
+}
+
+.hint {
+  color: #a9c5d8;
+}
+
+footer {
+  color: #829caf;
+}
+
 #draw-button {
   width: 100%;
   max-width: 320px;
   min-height: 68px;
-  border: none;
+  border: 1px solid #ff9b55;
   border-radius: 40px;
-  background: #747c5c;
+  background: linear-gradient(135deg, #ff743b, #c82e20);
   color: white;
   font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  box-shadow: 0 6px 0 #596047, 0 10px 20px #51452f18;
+  box-shadow: 0 0 18px #ff653b99, 0 5px 0 #79251c;
   transition: transform 0.15s, box-shadow 0.15s;
 }
 
 #draw-button:hover {
-  background: #828a69;
+  background: linear-gradient(135deg, #ff9560, #e9472e);
+  box-shadow: 0 0 28px #ff653bcc;
 }
 
 #draw-button:active {
@@ -114,17 +234,9 @@ h1 {
   outline-offset: 5px;
 }
 
-.hint {
-  color: #999184;
-  font-size: 12px;
-  margin-top: 25px;
-  line-height: 1.8;
-}
-
-footer {
-  margin-top: 75px;
-  font-size: 11px;
-  color: #aaa394;
+#draw-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 @keyframes appear {
@@ -141,7 +253,7 @@ footer {
 
 @media (max-width: 480px) {
   .app {
-    padding-top: 55px;
+    padding-top: 0px;
   }
   .scene-card {
     padding: 26px 22px;
@@ -153,6 +265,54 @@ footer {
 
   .scene-card p {
     font-size: 18px;
-    white-space: pre-line;
+  }
+}
+
+.chikuwa-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 24vh;
+  min-height: 120px;
+  max-height: 200px;
+  margin: 8px 0;
+}
+
+.chikuwa {
+  width: auto;
+  height: 100%;
+  max-width: 70%;
+  object-fit: contain;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+/* チクワ発射！ */
+.chikuwa.launching {
+  animation: chikuwa-launch 0.9s cubic-bezier(0.3, 0, 0.8, 0.3) forwards;
+}
+
+@keyframes chikuwa-launch {
+  0% {
+    transform: translateY(0) rotate(0) scale(1);
+    opacity: 1;
+  }
+
+  20% {
+    transform: translateY(10px) rotate(-15deg) scale(1.1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-100vh) rotate(720deg) scale(0.4);
+    opacity: 0;
   }
 }

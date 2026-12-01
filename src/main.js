@@ -1,58 +1,49 @@
 
 import './style.css'
 
-// お題データ
-const scenes = [
-  {
-    title: 'プリンとネズミの謝罪会見',
-    text: '公園のベンチに座っている巨大なプリン。\n\n隣では小さなスーツ姿のネズミが、真剣に謝罪している。\n\nプリンは腕組みして許す気がない。'
-
-  },
-  {
-    title: 'タコの自動車教習所',
-    text: 'タコが自動車教習所に入校した。\n\n教官は困っている。\n\nタコは真剣な顔でハンドルを握っているが、8本の足が全部ペダルに伸びている。'
-  },
-  {
-    title: '冷蔵庫の中の会議',
-    text: '深夜の冷蔵庫。\n\nミカンたちが集まって緊急会議を開いている。\n\n議題は「誰が一番先に食べられるか」。\n\n隅でヨーグルトが泣いている。'
-  },
-  {
-    title: '大根、肉まんを買う',
-    text: '全身タイツを着た大根がコンビニに入ってきた。\n\n肉まんを注文したが、店員に野菜コーナーを案内されている。'
-  },
-  {
-    title: 'ハトの時計修理',
-    text: '夜中の公園で、ハトが鳩時計を修理している。\n\n時計の中から出てきたハトが、なぜかものすごく怒っている。'
-  },
-  {
-    title: 'ライオン、美容院へ',
-    text: '美容院にやってきたライオン。\n\n「今日は思い切って短めで」と注文した。\n\n美容師はハサミを持ったまま固まっている。'
-  },
-  {
-    title: '餃子のベランダ',
-    text: '巨大な餃子がマンションのベランダに座っている。\n\n下の階の住人が、毎朝お茶を出しているらしい。'
-  },
-  {
-    title: '食パンの街',
-    text: '巨大な食パンが街を歩いている。\n\n頭の上には小さなバターが乗っていて、必死にしがみついている。'
-  },
-  {
-    title: 'カエルのピアノ発表会',
-    text: 'ステージの上で、カエルがピアノを弾いている。\n\n観客はみんなカタツムリで、拍手が遅すぎてカエルが困っている。'
-  },
-  {
-    title: '深夜のコンビニ',
-    text: '深夜2時。コンビニのレジに、全身タイツを着た大根が並んでいる。\n\n大根は肉まんを買おうとしているが、財布がないことに気づいた。\n\nその後ろでは、カニが店員にポイントカードを差し出している。'
-  }
-]
-
 let previousIndex = -1
+
+let scenes = []
+
+async function loadScenes() {
+  const response = await fetch(import.meta.env.BASE_URL + 'scenes.json')
+
+  if (!response.ok) {
+    throw new Error('物語データを読み込めません')
+  }
+
+  scenes = await response.json()
+}
 
 // 画面
 document.querySelector('#app').innerHTML = `
-  <main class="app">
+<nav class="navbar">
+  <div class="navbar-inner">
+
+    <a href="./" class="navbar-brand">
+      ✦ 空飛ぶチクワ
+    </a>
+<!--
+    <details class="nav-drawer">
+      <summary aria-label="メニューを開く">
+        <span></span>
+        <span></span>
+        <span></span>
+      </summary>
+
+      <div class="nav-drawer-panel">
+        <p class="nav-menu-title">MENU</p>
+        <a href="#about">このアプリについて</a>
+        <a href="#works">作品一覧</a>
+        <a href="#profile">所長プロフィール</a>
+      </div>
+    </details>
+-->
+  </div>
+</nav>
+
+<main class="app">
     <header class="header">
-      <h1>空飛ぶチクワ</h1>
       <p class="description">
         嫌なことが頭から離れないときに押してみよう。
       </p>
@@ -60,7 +51,13 @@ document.querySelector('#app').innerHTML = `
         想像してみて
       </p>
     </header>
-
+<div class="chikuwa-stage">
+  <img
+    class="chikuwa"
+    src="/soratobu-chikuwa/chikuwa.png"
+    alt="空飛ぶチクワ"
+  />
+</div>
     <section class="scene-card" id="scene-card" hidden>
       <p id="scene-text"></p>
     </section>
@@ -98,10 +95,52 @@ function drawScene() {
 
   const scene = scenes[index]
 
+  // 物語をセット
   text.textContent = scene.text
 
-  card.hidden = false
-  hint.textContent = 'ちょっと別の世界に寄り道中。'
+  // 発射準備
+  const chikuwa = document.querySelector('.chikuwa')
+
+  drawButton.disabled = true
+  card.hidden = true
+
+  hint.textContent = 'チクワ発射準備……！'
+
+  // 発射！
+  chikuwa.classList.add('launching')
+
+  // 飛び去ったあとに物語を表示
+  setTimeout(() => {
+    chikuwa.classList.remove('launching')
+
+    card.hidden = false
+    hint.textContent = 'ちょっと別の世界に寄り道中。'
+
+    drawButton.disabled = false
+
+    card.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    })
+    
+  }, 900)
+
+
 }
 
-drawButton.addEventListener('click', drawScene)
+
+async function init() {
+  try {
+    await loadScenes()
+
+    drawButton.addEventListener('click', drawScene)
+
+    console.log('物語を読み込みました:', scenes.length)
+  } catch (error) {
+    console.error(error)
+    hint.textContent = 'チクワの物語が読み込めませんでした。'
+    drawButton.disabled = true
+  }
+}
+
+init()
