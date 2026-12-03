@@ -1,4 +1,6 @@
 
+import './style.css'
+
 let scenes = []
 let currentIndex = -1
 
@@ -15,31 +17,35 @@ const downloadButton = document.querySelector('#download-button')
 
 // scenes.jsonを読み込む
 async function loadScenes() {
+  const url = import.meta.env.BASE_URL + 'scenes.json'
+
   try {
-    const response = await fetch(
-      import.meta.env.BASE_URL + 'scenes.json'
-    )
+    status.textContent = '読み込み中...'
+
+    const response = await fetch(url)
 
     if (!response.ok) {
-      throw new Error('物語データを読み込めません')
+      throw new Error(`HTTP ${response.status}: ${url}`)
     }
 
     scenes = await response.json()
 
     if (!Array.isArray(scenes)) {
-      throw new Error('データの形式が正しくありません')
+      throw new Error('JSONの形式が配列ではありません')
     }
 
     renderList()
 
     if (scenes.length > 0) {
       selectScene(0)
+      status.textContent = `${scenes.length}件のシーンを読み込みました。`
     } else {
       status.textContent = 'シーンがありません。新規追加してください。'
     }
 
   } catch (error) {
     status.textContent = '読み込みエラー：' + error.message
+    console.error(error)
   }
 }
 
@@ -48,17 +54,24 @@ function renderList() {
   sceneList.innerHTML = ''
 
   scenes.forEach((scene, index) => {
-    const button = document.createElement('button')
+    const item = document.createElement('div')
+    item.className = 'scene-item'
 
-    button.className = 'scene-item'
     if (index === currentIndex) {
-      button.classList.add('active')
+      item.classList.add('active')
     }
 
-    button.textContent = scene.title || 'タイトルなし'
+    const name = document.createElement('span')
+    name.className = 'scene-name'
+    name.textContent = scene.title || 'タイトルなし'
+
+    const button = document.createElement('button')
+    button.className = 'secondary'
+    button.textContent = '編集'
     button.addEventListener('click', () => selectScene(index))
 
-    sceneList.appendChild(button)
+    item.append(name, button)
+    sceneList.appendChild(item)
   })
 }
 
@@ -68,8 +81,8 @@ function selectScene(index) {
 
   const scene = scenes[index]
 
-  titleInput.value = scene.title
-  textInput.value = scene.text
+  titleInput.value = scene.title || ''
+  textInput.value = scene.text || ''
 
   updatePreview()
   renderList()
@@ -150,4 +163,5 @@ downloadButton.addEventListener('click', () => {
   status.textContent = 'scenes.json をダウンロードしました。'
 })
 
+// 起動
 loadScenes()

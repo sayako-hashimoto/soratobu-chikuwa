@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>シーン管理</title>
+  <title>空飛ぶチクワ｜シーン管理</title>
 
   <style>
     * {
@@ -13,37 +13,49 @@
 
     body {
       margin: 0;
-      padding: 30px;
+      padding: 24px;
       background: #f4f4f1;
       color: #333;
       font-family: sans-serif;
     }
 
     h1 {
-      margin-top: 0;
+      margin: 0 0 8px;
       font-size: 24px;
+    }
+
+    .description {
+      margin: 0;
+      color: #777;
+      font-size: 14px;
     }
 
     .layout {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      gap: 20px;
       max-width: 1100px;
-      margin: 30px auto;
+      margin: 24px auto;
     }
 
     .panel {
-      padding: 24px;
+      min-width: 0;
+      padding: 22px;
       background: white;
       border-radius: 12px;
       box-shadow: 0 2px 10px #0000000a;
     }
 
+    h2 {
+      margin: 0 0 20px;
+      font-size: 18px;
+    }
+
     label {
       display: block;
       margin: 18px 0 8px;
-      font-weight: bold;
       font-size: 14px;
+      font-weight: bold;
     }
 
     input,
@@ -53,6 +65,7 @@
       border: 1px solid #ccc;
       border-radius: 6px;
       font: inherit;
+      font-size: 16px;
     }
 
     textarea {
@@ -62,13 +75,13 @@
     }
 
     button {
-      padding: 10px 16px;
+      padding: 11px 16px;
       border: none;
       border-radius: 6px;
       background: #333;
       color: white;
-      cursor: pointer;
       font-size: 14px;
+      cursor: pointer;
     }
 
     button:hover {
@@ -90,28 +103,28 @@
       background: #a44;
     }
 
-    .preview-title {
-      font-size: 22px;
-      margin-bottom: 20px;
-    }
-
-    .preview-text {
-      line-height: 2;
-      white-space: pre-wrap;
-    }
-
     .scene-list {
-      margin-top: 24px;
+      margin-top: 12px;
       border-top: 1px solid #ddd;
     }
 
     .scene-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       padding: 12px 0;
       border-bottom: 1px solid #eee;
+    }
+
+    .scene-item.active {
+      background: #f5f5f2;
+    }
+
+    .scene-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 14px;
     }
 
     .scene-item button {
@@ -120,8 +133,21 @@
 
     #status {
       margin-top: 16px;
+      color: #666;
       font-size: 13px;
-      color: #555;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-title {
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .preview-text {
+      line-height: 2;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     @media (max-width: 700px) {
@@ -132,18 +158,21 @@
       .layout {
         grid-template-columns: 1fr;
       }
+
+      .panel {
+        padding: 18px;
+      }
     }
   </style>
 </head>
 
 <body>
-
   <h1>シーン管理</h1>
-  <p>シーンの文章を編集して、JSONとして保存できます。</p>
+  <p class="description">
+    空飛ぶチクワの文章を編集できます。
+  </p>
 
-  <div class="layout">
-
-    <!-- 編集エリア -->
+  <main class="layout">
     <section class="panel">
       <h2>編集</h2>
 
@@ -154,184 +183,33 @@
       <textarea id="text" placeholder="シーンの文章を入力"></textarea>
 
       <div class="buttons">
-        <button id="newButton" class="secondary">新規追加</button>
-        <button id="deleteButton" class="danger">削除</button>
+        <button id="new-button" class="secondary">新規追加</button>
+        <button id="delete-button" class="danger">削除</button>
       </div>
 
-      <div id="status"></div>
+      <div id="status">読み込み中...</div>
 
-      <h3>シーン一覧</h3>
-      <div id="sceneList" class="scene-list"></div>
+      <h2 style="margin-top: 28px;">シーン一覧</h2>
+      <div id="scene-list" class="scene-list"></div>
     </section>
 
-    <!-- プレビュー -->
     <section class="panel">
       <h2>プレビュー</h2>
 
-      <div class="preview-title" id="previewTitle">
+      <div id="preview-title" class="preview-title">
         タイトル
       </div>
 
-      <div class="preview-text" id="previewText">
+      <div id="preview-text" class="preview-text">
         ここに本文が表示されます。
       </div>
 
       <div class="buttons">
-        <button id="saveButton">JSONをダウンロード</button>
+        <button id="download-button">JSONをダウンロード</button>
       </div>
     </section>
+  </main>
 
-  </div>
-
-  <script>
-    let scenes = [];
-    let currentIndex = -1;
-
-    const titleInput = document.getElementById("title");
-    const textInput = document.getElementById("text");
-    const previewTitle = document.getElementById("previewTitle");
-    const previewText = document.getElementById("previewText");
-    const sceneList = document.getElementById("sceneList");
-    const status = document.getElementById("status");
-
-    // scenes.jsonを読み込む
-    async function loadScenes() {
-      try {
-        const response = await fetch("./public/scenes.json");
-
-        if (!response.ok) {
-          throw new Error("JSONを読み込めませんでした");
-        }
-
-        scenes = await response.json();
-
-        if (!Array.isArray(scenes)) {
-          throw new Error("scenes.jsonの形式が配列ではありません");
-        }
-
-        renderList();
-
-        if (scenes.length > 0) {
-          selectScene(0);
-        } else {
-          status.textContent = "シーンがありません。新規追加してください。";
-        }
-
-      } catch (error) {
-        status.textContent = "読み込みエラー：" + error.message;
-      }
-    }
-
-    // シーンを選択
-    function selectScene(index) {
-      currentIndex = index;
-
-      const scene = scenes[index];
-
-      titleInput.value = scene.title || "";
-      textInput.value = scene.text || "";
-
-      updatePreview();
-      renderList();
-    }
-
-    // プレビュー更新
-    function updatePreview() {
-      previewTitle.textContent = titleInput.value || "タイトル";
-      previewText.textContent = textInput.value || "ここに本文が表示されます。";
-    }
-
-    // 一覧表示
-    function renderList() {
-      sceneList.innerHTML = "";
-
-      scenes.forEach((scene, index) => {
-        const item = document.createElement("div");
-        item.className = "scene-item";
-
-        const name = document.createElement("span");
-        name.textContent = scene.title || "タイトルなし";
-
-        const button = document.createElement("button");
-        button.textContent = "編集";
-        button.className = "secondary";
-        button.addEventListener("click", () => selectScene(index));
-
-        item.append(name, button);
-        sceneList.appendChild(item);
-      });
-    }
-
-    // 入力内容を現在のデータに反映
-    function updateCurrentScene() {
-      if (currentIndex < 0) return;
-
-      scenes[currentIndex] = {
-        title: titleInput.value,
-        text: textInput.value
-      };
-
-      updatePreview();
-      renderList();
-    }
-
-    titleInput.addEventListener("input", updateCurrentScene);
-    textInput.addEventListener("input", updateCurrentScene);
-
-    // 新規追加
-    document.getElementById("newButton").addEventListener("click", () => {
-      scenes.push({
-        title: "",
-        text: ""
-      });
-
-      selectScene(scenes.length - 1);
-      titleInput.focus();
-      status.textContent = "新しいシーンを追加しました。";
-    });
-
-    // 削除
-    document.getElementById("deleteButton").addEventListener("click", () => {
-      if (currentIndex < 0) return;
-
-      if (!confirm("このシーンを削除しますか？")) return;
-
-      scenes.splice(currentIndex, 1);
-
-      if (scenes.length > 0) {
-        selectScene(Math.min(currentIndex, scenes.length - 1));
-      } else {
-        currentIndex = -1;
-        titleInput.value = "";
-        textInput.value = "";
-        updatePreview();
-        renderList();
-      }
-
-      status.textContent = "削除しました。";
-    });
-
-    // JSONをダウンロード
-    document.getElementById("saveButton").addEventListener("click", () => {
-      const json = JSON.stringify(scenes, null, 2);
-      const blob = new Blob([json], {
-        type: "application/json"
-      });
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = "scenes.json";
-      link.click();
-
-      URL.revokeObjectURL(url);
-
-      status.textContent = "JSONをダウンロードしました。";
-    });
-
-    loadScenes();
-  </script>
-
+  <script type="module" src="./src/admin.js"></script>
 </body>
 </html>
