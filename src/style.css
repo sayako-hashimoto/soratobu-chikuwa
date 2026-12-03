@@ -32,6 +32,8 @@ button {
   margin: 0 auto;
   padding: 24px 0 24px;
   text-align: center;
+  width: 560px;
+  max-width: calc(100% - 36px);
 }
 
 /* ナビゲーションバー */
