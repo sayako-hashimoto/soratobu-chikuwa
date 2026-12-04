@@ -1,4 +1,3 @@
-
 import './style.css'
 
 let previousIndex = -1
@@ -83,6 +82,42 @@ const text = document.querySelector('#scene-text')
 const drawButton = document.querySelector('#draw-button')
 const hint = document.querySelector('#hint')
 
+// 流れ星を発生させる
+function createSparkles() {
+  const chikuwa = document.querySelector('.chikuwa')
+  const rect = chikuwa.getBoundingClientRect()
+
+  for (let i = 0; i < 24; i++) {
+    const sparkle = document.createElement('span')
+
+    sparkle.className = 'sparkle'
+    sparkle.textContent = Math.random() > 0.3 ? '✦' : '✧'
+
+    // チクワの後ろ側に星を並べる
+    const progress = i / 24
+
+    const x = rect.left + rect.width * (0.25 + progress * 0.5)
+    const y = rect.top + rect.height * (0.35 + progress * 0.3)
+
+    sparkle.style.setProperty('--x', `${x}px`)
+    sparkle.style.setProperty('--y', `${y}px`)
+    sparkle.style.setProperty('--size', `${10 + Math.random() * 14}px`)
+
+    // 斜め上方向に流れる
+    sparkle.style.setProperty('--move-x', `${-30 - Math.random() * 70}px`)
+    sparkle.style.setProperty('--move-y', `${-40 - Math.random() * 100}px`)
+
+    // 少しずつ時間差をつける
+    sparkle.style.animationDelay = `${progress * 0.35}s`
+
+    document.body.appendChild(sparkle)
+
+    sparkle.addEventListener('animationend', () => {
+      sparkle.remove()
+    })
+  }
+}
+
 // ボタンを押したら、新しい話を表示
 function drawScene() {
   let index
@@ -107,6 +142,7 @@ function drawScene() {
   hint.textContent = 'チクワ発射準備……！'
 
   // 発射！
+  createSparkles()
   chikuwa.classList.add('launching')
 
   // 飛び去ったあとに物語を表示
@@ -124,10 +160,7 @@ function drawScene() {
     })
     
   }, 900)
-
-
 }
-
 
 async function init() {
   try {
