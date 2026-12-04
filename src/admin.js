@@ -63,7 +63,7 @@ function renderList() {
 
     const name = document.createElement('span')
     name.className = 'scene-name'
-    name.textContent = scene.title || 'タイトルなし'
+    name.textContent = `${String(index + 1).padStart(3, '0')}  ${scene.title || 'タイトルなし'}`
 
     const button = document.createElement('button')
     button.className = 'secondary'
@@ -95,6 +95,8 @@ function updatePreview() {
 }
 
 // 入力内容をデータに反映
+let statusTimer
+
 function updateScene() {
   if (currentIndex < 0) return
 
@@ -103,7 +105,16 @@ function updateScene() {
 
   updatePreview()
   renderList()
+
+  status.textContent = '編集中...'
+
+  clearTimeout(statusTimer)
+
+  statusTimer = setTimeout(() => {
+    status.textContent = '保存しました'
+  }, 1000)
 }
+
 
 titleInput.addEventListener('input', updateScene)
 textInput.addEventListener('input', updateScene)

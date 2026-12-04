@@ -44,11 +44,16 @@
       background: white;
       border-radius: 12px;
       box-shadow: 0 2px 10px #0000000a;
+      color: #333;
     }
 
     h2 {
-      margin: 0 0 20px;
+      color: #333;
       font-size: 18px;
+      font-weight: 600;
+      padding: 4px 0 4px 12px;
+      margin-bottom: 16px;
+      border-left: 3px solid #8bbfd1;
     }
 
     label {
@@ -75,7 +80,7 @@
     }
 
     button {
-      padding: 11px 16px;
+      padding: 6px 16px;
       border: none;
       border-radius: 6px;
       background: #333;
@@ -104,8 +109,12 @@
     }
 
     .scene-list {
+      padding: 10px;
       margin-top: 12px;
-      border-top: 1px solid #ddd;
+      border: 1px solid #ddd;
+      max-height: 300px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .scene-item {
@@ -113,7 +122,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 0;
+      padding: 8px 0;
       border-bottom: 1px solid #eee;
     }
 
@@ -127,15 +136,24 @@
       font-size: 14px;
     }
 
+    .scene-item {
+      color: #333;
+    }
+
     .scene-item button {
       flex-shrink: 0;
     }
 
     #status {
-      margin-top: 16px;
-      color: #666;
+      color: #287f9e;
       font-size: 13px;
-      overflow-wrap: anywhere;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      font-family: monospace;
+      padding: 8px 12px;
+      background: #edf8fc;
+      border-left: 3px solid #55bfe0;
+      border-radius: 3px;
     }
 
     .preview-title {
@@ -163,6 +181,30 @@
         padding: 18px;
       }
     }
+
+    /* 本体のプレビュー表示 */
+    .preview-area {
+      padding: 1px;
+      background:
+        linear-gradient(rgba(3, 12, 24, 0.2), rgba(3, 12, 24, 0.35)),
+        url('/soratobu-chikuwa/back.webp') center / cover;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .preview-area .scene-card {
+      margin: 24px auto;
+      width: calc(100% - 24px);
+    }
+
+    .preview-area h2 {
+      margin: 10px 12px 0;
+      color: #fff;
+    }
+
+    .preview-area .scene-card p {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 
@@ -173,8 +215,14 @@
   </p>
 
   <main class="layout">
+
+
     <section class="panel">
+      <h2>シーン一覧</h2>
+      <div id="scene-list" class="scene-list"></div>
+
       <h2>編集</h2>
+      <div id="status">読み込み中...</div>
 
       <label for="title">タイトル</label>
       <input id="title" type="text" placeholder="タイトルを入力">
@@ -187,21 +235,17 @@
         <button id="delete-button" class="danger">削除</button>
       </div>
 
-      <div id="status">読み込み中...</div>
 
-      <h2 style="margin-top: 28px;">シーン一覧</h2>
-      <div id="scene-list" class="scene-list"></div>
     </section>
 
     <section class="panel">
       <h2>プレビュー</h2>
 
-      <div id="preview-title" class="preview-title">
-        タイトル
-      </div>
-
-      <div id="preview-text" class="preview-text">
-        ここに本文が表示されます。
+      <div class="preview-area">
+        <h2 id="preview-title">タイトル</h2>
+        <div class="scene-card">
+          <p id="preview-text">ここに本文が表示されます。</p>
+        </div>
       </div>
 
       <div class="buttons">
